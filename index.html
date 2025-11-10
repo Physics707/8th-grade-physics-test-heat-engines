@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Тест: Тепловые двигатели. КПД (8 класс)</title>
+<style>
+  :root{
+    --bg: #0b1220;
+    --panel:#0f1b2e;
+    --accent:#22d3ee;    /* бирюзовый неон */
+    --accent2:#60a5fa;   /* сине-голубой */
+    --text:#e6f6ff;
+    --muted:#9cc7e8;
+    --danger:#ff6b6b;
+    --ok:#3ddc97;
+    --shadow: 0 0 20px rgba(34,211,238,.45), 0 0 40px rgba(34,211,238,.25);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background: radial-gradient(1200px 600px at 20% -10%, #13203a 0%, #0b1220 60%) fixed;
+    color:var(--text); font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+    min-height:100dvh; display:grid; place-items:center; padding:20px;
+  }
+  .card{
+    width:min(950px, 100%); background:linear-gradient(180deg, #0f1b2e 0%, #0b1220 100%);
+    border:1px solid #18304f; border-radius:18px; padding:26px;
+    box-shadow: 0 0 18px #0d1c31 inset, 0 10px 40px rgba(0,0,0,.5);
+  }
+  h1,h2{margin:0 0 .6rem}
+  h1{
+    font-weight:800; letter-spacing:.3px; font-size: clamp(22px, 2.4vw, 34px);
+    text-shadow: 0 0 18px rgba(34,211,238,.45);
+  }
+  .neon{
+    color:var(--accent);
+    text-shadow: 0 0 10px rgba(34,211,238,.7), 0 0 30px rgba(34,211,238,.35);
+  }
+  .row{display:flex; gap:14px; flex-wrap:wrap}
+  .input, select{
+    background:#0b1629; border:1px solid #213a61; color:var(--text);
+    padding:12px 14px; border-radius:12px; outline:none; width:100%;
+    transition:.2s border, .2s box-shadow;
+  }
+  .input:focus, select:focus{border-color:var(--accent); box-shadow: var(--shadow)}
+  .btn{
+    user-select:none; border:1px solid #1b365c; background:#0b1629; color:var(--muted);
+    padding:12px 18px; border-radius:14px; letter-spacing:.2px; cursor:pointer;
+    transition: .2s transform, .2s box-shadow, .2s color, .2s border-color;
+  }
+  .btn.primary{
+    color:white; border-color:#1c4c66;
+  }
+  .btn.primary.glow{ color:#001018; background:linear-gradient(180deg, #78e6ff, #3dc7f1);
+    text-shadow:none; box-shadow: var(--shadow); border-color:transparent; }
+  .btn[disabled]{opacity:.45; cursor:not-allowed; filter:grayscale(.2)}
+  .grid{display:grid; gap:14px}
+  .footer{display:flex; gap:12px; justify-content:space-between; align-items:center; margin-top:16px}
+  .meta{color:#a2c6e7; font-size:14px}
+  .warning{
+    border-left:4px solid var(--danger); background:#2a0f16; color:#ffd9df; padding:14px; border-radius:10px;
+    box-shadow: 0 0 24px rgba(255,107,107,.15) inset;
+  }
+  .ok{color:var(--ok)}
+  .question{
+    padding:18px; border:1px solid #1a3456; border-radius:14px; background: #0a1628;
+    box-shadow: 0 0 0 rgba(0,0,0,0);
+  }
+  .options{display:grid; gap:10px; margin-top:10px}
+  .option{
+    padding:12px 14px; border-radius:12px; border:1px solid #1c3352; background:#0c1730; cursor:pointer;
+    transition:.2s border, .2s box-shadow, .2s transform, .2s background;
+  }
+  .option:hover{border-color:#23527b}
+  .option.selected{
+    border-color:transparent; background: radial-gradient(240px 80px at left, #102942, #0c1730);
+    box-shadow: var(--shadow);
+    color:white;
+  }
+  .progress{
+    height:10px; background:#0b1930; border:1px solid #1a3456; border-radius:999px; overflow:hidden;
+    margin-top:6px;
+  }
+  .bar{height:100%; width:0%; background:linear-gradient(90deg, #22d3ee, #60a5fa)}
+  .timer{
+    font-feature-settings:"tnum"; font-variant-numeric: tabular-nums;
+    padding:8px 12px; border:1px dashed #20618a; border-radius:12px;
+  }
+  .score{
+    font-size:24px; font-weight:700; color:white; letter-spacing:.3px;
+    text-shadow: 0 0 14px rgba(34,211,238,.4);
+  }
+  .kbd{font:600 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    padding:3px 6px; border-radius:6px; border:1px solid #1b365c; background:#0c1a2e; color:#9fc9ff}
+  .hr{height:1px; background:linear-gradient(90deg, transparent, #1b365c, transparent); margin:14px 0}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div id="app" class="card"></div>
+
+<script>
+/* ---------- ДАННЫЕ ТЕСТА ---------- */
+
+const VARIANTS = {
+  1: [
+    {t:"Что называют тепловым двигателем?",
+     choices:[
+       "Устройство, преобразующее внутреннюю энергию газа (или пара) в механическую.",
+       "Прибор для преобразования электрической энергии в тепловую.",
+       "Устройство для охлаждения рабочих механизмов."
+     ], correct:0},
+    {t:"Что является рабочим телом теплового двигателя?",
+     choices:["Нагретый газ (или водяной пар).","Твёрдое тело.","Вода комнатной температуры."], correct:0},
+    {t:"Какие основные части выделяют в тепловом двигателе по принципиальной схеме?",
+     choices:["Нагреватель, рабочее тело, холодильник.","Аккумулятор, провод, лампа.","Ротор, статор, коммутатор."], correct:0},
+    {t:"Какой двигатель относится к поршневым?",
+     choices:["Бензиновый двигатель внутреннего сгорания.","Паровая турбина.","Ветряной генератор."], correct:0},
+    {t:"Верная последовательность тактов четырёхтактного ДВС:",
+     choices:[
+       "Впуск → Сжатие → Рабочий ход → Выпуск.",
+       "Сжатие → Впуск → Рабочий ход → Выпуск.",
+       "Рабочий ход → Впуск → Сжатие → Выпуск."
+     ], correct:0},
+    {t:"В каком такте совершается основная механическая работа поршня?",
+     choices:["В рабочем ходе.","Во впуске.","В выпуске."], correct:0},
+    {t:"Назначение свечи зажигания в бензиновом ДВС:",
+     choices:[
+       "Создать искру для воспламенения смеси в конце такта сжатия.",
+       "Охлаждать цилиндр.",
+       "Повышать давление масла."
+     ], correct:0},
+    {t:"Какая запись определяет коэффициент полезного действия теплового двигателя?",
+     choices:[
+       "η = A ⁄ Q₁ × 100%.",
+       "η = Q₂ ⁄ Q₁ × 100%.",
+       "η = A ⁄ Q₂ × 100%."
+     ], correct:0},
+    // 9-10 — числовые задачи (в процентах/число)
+    {t:"Из нагревателя получено Q₁ = 2500 Дж, в холодильник передано Q₂ = 1750 Дж. Найдите η (в процентах, только число).", answerNumber: 30},
+    {t:"Идеальная машина Карно: T₁ = 600 K, T₂ = 300 K. Найдите η (в процентах, только число).", answerNumber: 50},
+  ],
+  2: [
+    {t:"Что является источником энергии для рабочего тела в тепловом двигателе?",
+     choices:["Нагреватель.","Холодильник.","Маховик."], correct:0},
+    {t:"Какое устройство готовит горючую смесь в бензиновом ДВС?",
+     choices:["Карбюратор.","Радиатор.","Маховик."], correct:0},
+    {t:"Какой двигатель относится к турбинным?",
+     choices:["Паровая турбина.","Бензиновый ДВС.","Роторно-поршневой Ванкеля."], correct:0},
+    {t:"Причина воспламенения топлива в дизельном двигателе:",
+     choices:[
+       "Самовоспламенение от высокой температуры сжатого воздуха.",
+       "Искра свечи зажигания.",
+       "Нагрев выхлопными газами."
+     ], correct:0},
+    {t:"Какая деталь преобразует возвратно-поступательное движение поршня во вращение?",
+     choices:["Коленчатый вал.","Свеча зажигания.","Клапаны."], correct:0},
+    {t:"Укажите верное утверждение о тактах ДВС:",
+     choices:[
+       "Полезная работа совершается только в рабочем ходе.",
+       "Полезная работа идёт в каждом такте.",
+       "Полезная работа идёт только во впуске."
+     ], correct:0},
+    {t:"Как изменится η идеальной машины при увеличении разности температур T₁ − T₂?",
+     choices:["Коэффициент полезного действия возрастёт.","КПД уменьшится.","Не изменится."], correct:0},
+    {t:"Отличительная особенность двигателя Ванкеля:",
+     choices:[
+       "Нет возвратно-поступательного движения поршней — вращается ротор.",
+       "Смесь воспламеняется только свечой накаливания.",
+       "Имеет исключительно два такта."
+     ], correct:0},
+    {t:"Дано: Q₁ = 3000 Дж, совершённая работа A = 900 Дж. Найдите η (в процентах, только число).", answerNumber: 30},
+    {t:"Идеальная машина Карно: T₁ = 700 K, T₂ = 280 K. Найдите η (в процентах, только число).", answerNumber: 60},
+  ]
+};
+
+/* ---------- РЕНДЕР ЭКРАНОВ ---------- */
+
+const $ = (sel, root=document) => root.querySelector(sel);
+const app = document.getElementById('app');
+
+let state = {
+  screen: "start", // start -> disclaimer -> quiz -> result
+  student: { name:"", grade:"8Г", variant:"1" },
+  current: 0,
+  answers: [],
+  score: 0,
+  timer: 90,
+  ticking: null,
+  endedByCheat: false,
+  attemptNo: 0,
+};
+
+const TEST_KEY = "td_attempts_8grade_heatengines";
+
+/* Античитинг: сворачивание вкладки/уход фокуса — завершить тест */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) endCheat();
+});
+window.addEventListener("blur", () => endCheat());
+
+function endCheat(){
+  if(state.screen === "quiz"){
+    state.endedByCheat = true;
+    finishQuiz(true);
+  }
+}
+
+function startAttemptCounter(){
+  const tries = Number(localStorage.getItem(TEST_KEY) || 0) + 1;
+  localStorage.setItem(TEST_KEY, String(tries));
+  state.attemptNo = tries;
+}
+
+/* ---------- ЭКРАН 1: старт ---------- */
+function renderStart(){
+  app.innerHTML = `
+    <h1><span class="neon">Тест на тему</span><br>Тепловые двигатели. Коэффициент полезного действия тепловых двигателей — 8 класс</h1>
+    <div class="hr"></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <label class="grid"><span class="meta">Учитель физики</span>
+        <div class="input" style="pointer-events:none">Кунгозин Даулет Багдашұлы</div>
+      </label>
+      <label class="grid"><span class="meta">Фамилия Имя учащегося</span>
+        <input id="fio" class="input" placeholder="Введите ФИ..." autocomplete="name" />
+      </label>
+      <label class="grid"><span class="meta">Класс</span>
+        <select id="grade" class="input"><option value="8Г">8Г</option></select>
+      </label>
+      <label class="grid"><span class="meta">Вариант</span>
+        <select id="variant" class="input"><option value="1">Вариант 1</option><option value="2">Вариант 2</option></select>
+      </label>
+    </div>
+    <div class="footer">
+          <button id="goDisclaimer" class="btn primary" disabled>Далее →</button>
+    </div>
+  `;
+  const fio = $("#fio");
+  const grade = $("#grade");
+  const variant = $("#variant");
+  const nextBtn = $("#goDisclaimer");
+
+  function validate(){
+    nextBtn.disabled = fio.value.trim().length < 3;
+    nextBtn.classList.toggle("glow", !nextBtn.disabled);
+  }
+  fio.addEventListener("input", validate);
+  validate();
+
+  nextBtn.addEventListener("click", ()=>{
+    state.student.name = fio.value.trim();
+    state.student.grade = grade.value;
+    state.student.variant = variant.value;
+    state.screen = "disclaimer";
+    renderDisclaimer();
+  });
+}
+
+/* ---------- ЭКРАН 2: дисклеймер ---------- */
+function renderDisclaimer(){
+  app.innerHTML = `
+    <h1 class="neon">Дисклеймер</h1>
+    <div class="warning">
+      Во время прохождения теста запрещено сворачивать вкладку/браузер и переключаться на другие окна.
+      При уходе из вкладки тест <b>завершится автоматически</b> и это засчитывается как <b>одна попытка</b>.
+      На каждый вопрос отводится <b>1,5 минуты (90 секунд)</b>. Кнопки «Назад» нет. Правильные/неправильные ответы во время теста не показываются.
+    </div>
+    <ul>
+      <li>Всего 10 вопросов: 1–8 — выбор ответа; 9–10 — задачи (ввод числа без единиц).</li>
+      <li>Переход на следующий вопрос происходит по кнопке «Далее» или автоматически по истечении времени.</li>
+    </ul>
+    <div class="footer">
+      <div class="meta">Готовы начать, <b>${state.student.name}</b> (класс ${state.student.grade}, вариант ${state.student.variant})?</div>
+      <button id="startQuiz" class="btn primary glow">Начать тест</button>
+    </div>
+  `;
+  $("#startQuiz").addEventListener("click", ()=>{
+    startAttemptCounter();
+    state.screen = "quiz";
+    state.current = 0; state.answers = []; state.score = 0; state.endedByCheat=false;
+    startTick();
+    renderQuiz();
+  });
+}
+
+/* ---------- ТАЙМЕР ---------- */
+function startTick(){
+  state.timer = 90;
+  clearInterval(state.ticking);
+  state.ticking = setInterval(()=>{
+    state.timer--;
+    updateTimerUI();
+    if(state.timer<=0){
+      // без ответа — просто переходим дальше
+      commitAnswer(null); // не выбран
+      nextQuestion();
+    }
+  },1000);
+}
+function stopTick(){ clearInterval(state.ticking); }
+function updateTimerUI(){
+  const t = $("#timer");
+  const b = $("#bar");
+  if(!t || !b) return;
+  const mm = String(Math.floor(state.timer/60)).padStart(2,"0");
+  const ss = String(state.timer%60).padStart(2,"0");
+  t.textContent = `${mm}:${ss}`;
+  b.style.width = `${(1 - state.timer/90)*100}%`;
+}
+
+/* ---------- ЭКРАН 3: вопросы ---------- */
+function renderQuiz(){
+  const dataset = VARIANTS[state.student.variant];
+  const q = dataset[state.current];
+  const total = dataset.length;
+
+  // разметка вопроса
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between; align-items:center">
+      <h2>Вопрос ${state.current+1} из ${total}</h2>
+      <div class="timer" id="timer">01:30</div>
+    </div>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <div class="hr"></div>
+
+    <div class="question">
+      <div class="meta">Тема: Тепловые двигатели • КПД</div>
+      <div style="font-size:18px; margin-top:6px">${q.t}</div>
+
+      ${"choices" in q ? `
+        <div class="options" id="opts"></div>
+      ` : `
+        <div class="row" style="margin-top:12px; align-items:flex-end">
+          <div style="flex:1">
+            <label class="meta">Ответ (только число):</label>
+            <input id="numAnswer" class="input" inputmode="numeric" pattern="\\d+" placeholder="Например: 45" />
+          </div>
+          <span class="meta" style="opacity:.6">Единицы и знак «%» не вводить</span>
+        </div>
+      `}
+    </div>
+
+    <div class="footer">
+      <div class="meta">Попытка: <span class="kbd">${state.attemptNo}</span></div>
+      <div class="row">
+        <button id="next" class="btn primary" disabled>Далее →</button>
+      </div>
+    </div>
+  `;
+
+  // заполнить варианты
+  let selectedIndex = null;
+  if("choices" in q){
+    const opts = $("#opts");
+    q.choices.forEach((c, i)=>{
+      const div = document.createElement("div");
+      div.className = "option";
+      div.textContent = c;
+      div.addEventListener("click", ()=>{
+        [...opts.children].forEach(el=>el.classList.remove("selected"));
+        div.classList.add("selected");
+        selectedIndex = i;
+        enableNext(true);
+      });
+      opts.appendChild(div);
+    });
+  }else{
+    const inp = $("#numAnswer");
+    inp.addEventListener("input", ()=>{
+      const ok = /^\s*\d+\s*$/.test(inp.value);
+      enableNext(ok);
+    });
+  }
+
+  $("#next").addEventListener("click", ()=>{
+    if("choices" in q){
+      commitAnswer(selectedIndex);
+    }else{
+      const val = $("#numAnswer").value.trim();
+      commitAnswer(val===""?null:Number(val));
+    }
+    nextQuestion();
+  });
+
+  updateTimerUI();
+  enableNext(false);
+}
+
+function enableNext(on){
+  const btn = $("#next");
+  btn.disabled = !on;
+  btn.classList.toggle("glow", on);
+}
+
+function commitAnswer(answer){
+  const dataset = VARIANTS[state.student.variant];
+  const q = dataset[state.current];
+  state.answers[state.current] = answer;
+
+  let isCorrect = false;
+  if("choices" in q){
+    isCorrect = (answer === q.correct);
+  }else{
+    isCorrect = (Number(answer) === Number(q.answerNumber));
+  }
+  if(isCorrect) state.score++;
+}
+
+function nextQuestion(){
+  stopTick();
+  const dataset = VARIANTS[state.student.variant];
+  if(state.current < dataset.length-1){
+    state.current++;
+    startTick();
+    renderQuiz();
+  }else{
+    finishQuiz(false);
+  }
+}
+
+function finishQuiz(byCheat){
+  stopTick();
+  state.screen = "result";
+  renderResult();
+}
+
+/* ---------- ЭКРАН 4: результат ---------- */
+function renderResult(){
+  const total = VARIANTS[state.student.variant].length;
+  app.innerHTML = `
+    <h1>Результаты теста</h1>
+    <div class="hr"></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin-bottom:10px">
+      <div class="question">
+        <div class="meta">ФИ учащегося</div>
+        <div class="score">${state.student.name}</div>
+      </div>
+      <div class="question">
+        <div class="meta">Класс</div>
+        <div class="score">${state.student.grade}</div>
+      </div>
+      <div class="question">
+        <div class="meta">Вариант</div>
+        <div class="score">№ ${state.student.variant}</div>
+      </div>
+      <div class="question">
+        <div class="meta">Баллы</div>
+        <div class="score">${state.score} / ${total}</div>
+      </div>
+      <div class="question">
+        <div class="meta">Попытка</div>
+        <div class="score">${state.attemptNo}</div>
+      </div>
+    </div>
+
+    <div class="warning ${state.endedByCheat ? "" : "hidden"}">
+      Зафиксировано сворачивание/потеря фокуса вкладки. Тест завершён автоматически и засчитан как попытка.
+    </div>
+
+    <div class="footer">
+            <button id="again" class="btn primary glow">Пройти ещё раз</button>
+    </div>
+  `;
+  $("#again").addEventListener("click", ()=>{
+    state.screen = "start";
+    renderStart();
+  });
+}
+
+/* ---------- ИНИЦИАЛИЗАЦИЯ ---------- */
+renderStart();
+</script>
+</body>
+</html>
